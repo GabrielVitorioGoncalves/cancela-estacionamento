@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 500" width="1050" height="500" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#57606a"/>
+    </marker>
+    <marker id="seta-cmd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#c2410c"/>
+    </marker>
+  </defs>
+  <rect width="1050" height="500" fill="#ffffff"/>
+
+  <text x="24" y="38" font-size="18" font-weight="600" fill="#1f2328">Caminho das mensagens MQTT</text>
+  <text x="24" y="62" font-size="12.5" fill="#57606a">Broker: io.adafruit.com, porta 1883 · tópico completo = &lt;usuario&gt;/feeds/&lt;feed&gt;</text>
+
+  <rect x="40" y="100" width="210" height="230" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="145" y="128" text-anchor="middle" font-weight="600" fill="#1f2328">ESP32</text>
+  <text x="145" y="148" text-anchor="middle" font-size="12" fill="#57606a">cliente MQTT</text>
+  <text x="145" y="296" text-anchor="middle" font-size="12" fill="#57606a">máquina de estados</text>
+  <text x="145" y="314" text-anchor="middle" font-size="12" fill="#57606a">reconecta sozinho</text>
+
+  <rect x="430" y="100" width="180" height="230" rx="8" fill="#e8f0fa" stroke="#2f6fb3" stroke-width="2"/>
+  <text x="520" y="128" text-anchor="middle" font-weight="600" fill="#1f2328">Adafruit IO</text>
+  <text x="520" y="148" text-anchor="middle" font-size="12" fill="#1f2328">broker MQTT</text>
+  <text x="520" y="296" text-anchor="middle" font-size="12" fill="#1f2328">login: usuário + chave</text>
+  <text x="520" y="314" text-anchor="middle" font-size="12" fill="#1f2328">guarda 30 dias</text>
+
+  <rect x="790" y="100" width="220" height="230" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="900" y="128" text-anchor="middle" font-weight="600" fill="#1f2328">Dashboard</text>
+  <text x="900" y="148" text-anchor="middle" font-size="12" fill="#57606a">painel da Adafruit IO</text>
+  <text x="900" y="296" text-anchor="middle" font-size="12" fill="#57606a">navegador, qualquer rede</text>
+  <text x="900" y="314" text-anchor="middle" font-size="12" fill="#57606a">(login na Adafruit)</text>
+
+  <g fill="none" stroke="#57606a" stroke-width="1.25">
+    <path d="M250 180H430" marker-end="url(#seta)"/>
+    <path d="M610 180H790" marker-end="url(#seta)"/>
+    <path d="M250 210H430" marker-end="url(#seta)"/>
+    <path d="M610 210H790" marker-end="url(#seta)"/>
+    <path d="M250 240H430" marker-end="url(#seta)"/>
+    <path d="M610 240H790" marker-end="url(#seta)"/>
+  </g>
+  <g fill="none" stroke="#c2410c" stroke-width="1.5">
+    <path d="M790 266H610" marker-end="url(#seta-cmd)"/>
+    <path d="M430 266H250" marker-end="url(#seta-cmd)"/>
+  </g>
+  <g font-size="11.5">
+    <text x="340" y="175" text-anchor="middle" fill="#1f2328">vagas-livres · 0 a 4</text>
+    <text x="700" y="175" text-anchor="middle" fill="#1f2328">vagas-livres → Gauge</text>
+    <text x="340" y="205" text-anchor="middle" fill="#1f2328">cancela · aberta/fechada</text>
+    <text x="700" y="205" text-anchor="middle" fill="#1f2328">cancela → Text</text>
+    <text x="340" y="235" text-anchor="middle" fill="#1f2328">eventos · texto</text>
+    <text x="700" y="235" text-anchor="middle" fill="#1f2328">eventos → Stream</text>
+    <text x="340" y="284" text-anchor="middle" fill="#c2410c">abrir-cancela · 1</text>
+    <text x="700" y="284" text-anchor="middle" fill="#c2410c">abrir-cancela ← botão</text>
+  </g>
+
+  <rect x="20" y="380" width="120" height="60" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="80" y="405" text-anchor="middle" font-weight="600" fill="#1f2328">Sensores IR</text>
+  <text x="80" y="424" text-anchor="middle" font-size="12" fill="#57606a">GPIO 27 e 26</text>
+  <rect x="150" y="380" width="120" height="60" rx="8" fill="none" stroke="#8c959f" stroke-width="1.25"/>
+  <text x="210" y="405" text-anchor="middle" font-weight="600" fill="#1f2328">Servo e LEDs</text>
+  <text x="210" y="424" text-anchor="middle" font-size="12" fill="#57606a">GPIO 13, 18, 19</text>
+  <g fill="none" stroke="#57606a" stroke-width="1.25">
+    <path d="M80 380V330" marker-end="url(#seta)"/>
+    <path d="M210 330V380" marker-end="url(#seta)"/>
+  </g>
+
+  <g font-size="12">
+    <line x1="430" y1="400" x2="470" y2="400" stroke="#57606a" stroke-width="1.25" marker-end="url(#seta)"/>
+    <text x="480" y="404" fill="#1f2328">dados: o ESP32 publica, o dashboard assina</text>
+    <line x1="430" y1="428" x2="470" y2="428" stroke="#c2410c" stroke-width="1.5" marker-end="url(#seta-cmd)"/>
+    <text x="480" y="432" fill="#1f2328">comando: o dashboard publica, o ESP32 assina</text>
+    <text x="430" y="464" fill="#57606a">O ESP32 e o dashboard nunca se conectam direto: tudo passa pelo broker.</text>
+  </g>
+</svg>

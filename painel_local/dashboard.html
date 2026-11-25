@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estacionamento</title>
+<style>
+:root{
+  --asfalto:#1d1e20; --asfalto2:#26272a; --linha:#3a3b3f;
+  --tinta:#ecebe6; --tinta2:#9a9993; --amarelo:#f2c230;
+  --ambar:#ffad1f; --ambar-off:#33240c; --verm:#ff4433; --verm-off:#3a120e;
+  --verde:#3ddc84;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--asfalto);color:var(--tinta);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px;grid-template-columns:1fr}
+@media(max-width:420px){.digitos{height:120px}.placa-status{font-size:17px}}
+@media(min-width:820px){main{grid-template-columns:1.25fr 1fr;align-items:start}.col{display:grid;gap:16px}}
+.col{display:grid;gap:16px}
+.topo{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px dashed var(--amarelo);padding-bottom:10px}
+.topo b{font-size:18px;letter-spacing:.02em}
+.conexao{font-size:13px;color:var(--tinta2)}
+.conexao.off{color:var(--verm)}
+.conexao i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--verde);margin-right:6px;vertical-align:1px}
+.conexao.off i{background:var(--verm)}
+
+/* Placa de vagas, estilo painel de LED */
+.placa{background:#0b0b0b;border:6px solid #2f3033;border-radius:6px;padding:16px 18px 14px;box-shadow:inset 0 0 0 1px #000}
+.placa-rotulo{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.32em;color:var(--ambar)}
+.placa.lotado .placa-rotulo{color:var(--verm)}
+.placa-corpo{display:flex;align-items:flex-end;gap:22px;margin-top:14px}
+.digitos{display:flex;gap:10px;height:160px}
+.digitos svg{height:100%;width:auto;filter:drop-shadow(0 0 6px rgba(255,173,31,.45))}
+.placa.lotado .digitos svg{filter:drop-shadow(0 0 6px rgba(255,68,51,.45))}
+.seg{fill:var(--ambar-off)} .seg.on{fill:var(--ambar)}
+.placa.lotado .seg{fill:var(--verm-off)} .placa.lotado .seg.on{fill:var(--verm)}
+.placa-status{font:700 22px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;color:var(--ambar);padding-bottom:6px}
+.placa.lotado .placa-status{color:var(--verm);animation:pisca 1s steps(1) infinite}
+@keyframes pisca{50%{opacity:.25}}
+
+.bloco{background:var(--asfalto2);border-radius:6px;padding:14px 16px}
+h2{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--tinta2);margin-bottom:12px}
+
+/* Patio */
+.patio{display:grid;border-top:3px solid var(--tinta)}
+.vaga{position:relative;height:118px;border-left:3px solid var(--tinta)}
+.vaga:last-child{border-right:3px solid var(--tinta)}
+.vaga span{position:absolute;bottom:4px;left:0;right:0;text-align:center;font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--amarelo);opacity:.8}
+.carro{position:absolute;left:50%;top:10px;width:40px;height:78px;margin-left:-20px;border-radius:12px 12px 9px 9px;
+  transform:translateY(-12px);opacity:0;transition:transform .45s ease,opacity .45s ease}
+.carro::before{content:"";position:absolute;left:5px;right:5px;top:14px;height:16px;border-radius:5px 5px 2px 2px;background:rgba(0,0,0,.45)}
+.carro::after{content:"";position:absolute;left:6px;right:6px;bottom:9px;height:10px;border-radius:2px 2px 4px 4px;background:rgba(0,0,0,.35)}
+.vaga.ocupada .carro{opacity:1;transform:none}
+.patio-legenda{margin-top:10px;font-size:13px;color:var(--tinta2)}
+
+/* Cancela */
+.cancela svg{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
+#braco{transform-box:view-box;transform-origin:40px 160px;transition:transform .7s cubic-bezier(.5,0,.2,1)}
+.aberta #braco{transform:rotate(-78deg)}
+.cancela-linha{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px;flex-wrap:wrap}
+#cancela-texto{font-weight:600}
+.sensores{display:flex;gap:14px;font-size:13px;color:var(--tinta2)}
+.sensores i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#444;margin-right:6px;vertical-align:-1px}
+.sensores .on i{background:var(--ambar);box-shadow:0 0 8px var(--ambar)}
+
+/* Controle */
+button{font:inherit;color:var(--tinta);background:#34353a;border:0;border-radius:4px;padding:10px 12px;cursor:pointer}
+button:hover{background:#404148}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:wait}
+.btn-abrir{width:100%;background:var(--amarelo);color:#1a1a1a;font-weight:700}
+.btn-abrir:hover{background:#ffd34d}
+.ajuste{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dica{font-size:12px;color:var(--tinta2);margin-top:8px}
+
+/* Movimento */
+ol{list-style:none}
+li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--linha);font-size:14px}
+li:first-child{border-top:0}
+li small{color:var(--tinta2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.totais{margin-top:10px;font-size:13px;color:var(--tinta2);font-variant-numeric:tabular-nums}
+.vazio{color:var(--tinta2);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <header class="topo">
+    <b>Estacionamento</b>
+    <span id="conexao" class="conexao"><i></i>conectando…</span>
+  </header>
+
+  <div class="col">
+    <section id="placa" class="placa" aria-live="polite">
+      <div class="placa-rotulo">VAGAS LIVRES</div>
+      <div class="placa-corpo">
+        <div id="digitos" class="digitos" role="img" aria-label=""></div>
+        <div id="placa-status" class="placa-status">&nbsp;</div>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Pátio</h2>
+      <div id="patio" class="patio"></div>
+      <p id="patio-legenda" class="patio-legenda">&nbsp;</p>
+    </section>
+  </div>
+
+  <div class="col">
+    <section id="cancela" class="bloco cancela">
+      <h2>Cancela</h2>
+      <svg viewBox="0 0 240 200" aria-hidden="true">
+        <defs>
+          <pattern id="listras" width="32" height="14" patternUnits="userSpaceOnUse">
+            <rect width="32" height="14" fill="#f4f1ea"/>
+            <rect width="16" height="14" fill="#e03a2f"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="190" width="240" height="10" fill="#3a3b3f"/>
+        <g id="braco">
+          <rect x="40" y="153" width="168" height="14" rx="3" fill="url(#listras)"/>
+        </g>
+        <rect x="24" y="144" width="32" height="46" rx="3" fill="#5a5b60"/>
+        <circle cx="40" cy="160" r="5" fill="#2a2b2e"/>
+        <rect x="200" y="167" width="8" height="23" fill="#5a5b60"/>
+      </svg>
+      <div class="cancela-linha">
+        <span id="cancela-texto">—</span>
+        <span class="sensores">
+          <span id="s-fora"><i></i>Rua</span>
+          <span id="s-dentro"><i></i>Pátio</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Controle</h2>
+      <button id="btn-abrir" class="btn-abrir">Abrir cancela</button>
+      <div class="ajuste">
+        <button data-d="-1">− 1 vaga livre</button>
+        <button data-d="1">+ 1 vaga livre</button>
+      </div>
+      <p class="dica">Use os ajustes quando a contagem não bater com o pátio.</p>
+    </section>
+
+    <section class="bloco">
+      <h2>Movimento</h2>
+      <ol id="eventos"><li class="vazio">Sem registros ainda.</li></ol>
+      <p id="totais" class="totais"></p>
+    </section>
+  </div>
+</main>
+
+<script>
+window.onerror = function(msg, src, linha){
+  var el = document.getElementById('conexao');
+  if (el){ el.className = 'conexao off'; el.innerHTML = '<i></i>erro no painel: ' + msg + ' (linha ' + linha + ')'; }
+};
+</script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var DEMO = location.protocol === 'file:' || location.search.indexOf('demo') >= 0;
+
+  // ---------- display de 7 segmentos ----------
+  function h(cx, cy){ return [cx-20,cy, cx-15,cy-5, cx+15,cy-5, cx+20,cy, cx+15,cy+5, cx-15,cy+5].join(','); }
+  function v(cx, cy){ return [cx,cy-20, cx+5,cy-15, cx+5,cy+15, cx,cy+20, cx-5,cy+15, cx-5,cy-15].join(','); }
+  var SEG = { a:h(30,6), b:v(53,28), c:v(53,72), d:h(30,94), e:v(7,72), f:v(7,28), g:h(30,50) };
+  var MAPA = ['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcfgd'];
+  function digito(n){
+    var on = MAPA[n] || '';
+    var s = '<svg viewBox="-2 0 64 100"><g transform="skewX(-6) translate(6 0)">';
+    for (var k in SEG) s += '<polygon class="seg' + (on.indexOf(k) >= 0 ? ' on' : '') + '" points="' + SEG[k] + '"/>';
+    return s + '</g></svg>';
+  }
+
+  // ---------- patio ----------
+  var CORES = ['#c9472f','#3f6fb5','#d9d4c7','#2f8f6a','#8b5bb0','#d08a2c','#55595f','#b8323f'];
+  var totalDesenhado = -1;
+  function montarPatio(total){
+    var html = '';
+    for (var i = 0; i < total; i++){
+      html += '<div class="vaga"><div class="carro" style="background:' + CORES[i % CORES.length] + '"></div><span>' + (i+1) + '</span></div>';
+    }
+    var p = $('#patio');
+    p.innerHTML = html;
+    p.style.gridTemplateColumns = 'repeat(' + total + ', minmax(0, 1fr))';
+    p.style.maxWidth = (total * 92) + 'px';
+    totalDesenhado = total;
+  }
+
+  function tempo(ms){
+    var s = Math.max(0, Math.round(ms/1000));
+    if (s < 5) return 'agora';
+    if (s < 60) return 'há ' + s + ' s';
+    if (s < 3600) return 'há ' + Math.floor(s/60) + ' min';
+    return 'há ' + Math.floor(s/3600) + ' h';
+  }
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var ultimoNumero = null;
+  function desenhar(d){
+    var livres = d.livres, total = d.total, lotado = livres <= 0;
+
+    var txt = String(livres).padStart(2, '0');
+    if (txt !== ultimoNumero){
+      $('#digitos').innerHTML = txt.split('').map(function(c){ return digito(+c); }).join('');
+      $('#digitos').setAttribute('aria-label', livres + ' vagas livres');
+      ultimoNumero = txt;
+    }
+    $('#placa').classList.toggle('lotado', lotado);
+    $('#placa-status').textContent = lotado ? 'LOTADO' : 'DE ' + total;
+
+    if (total !== totalDesenhado) montarPatio(total);
+    var ocupadas = total - livres;
+    var vagas = document.querySelectorAll('.vaga');
+    for (var i = 0; i < vagas.length; i++) vagas[i].classList.toggle('ocupada', i < ocupadas);
+    $('#patio-legenda').textContent = ocupadas + (ocupadas === 1 ? ' carro' : ' carros') + ' no pátio';
+
+    var aberta = d.cancela === 'aberta';
+    $('#cancela').classList.toggle('aberta', aberta);
+    var est = { entrando:'Aberta, carro entrando', saindo:'Aberta, carro saindo', fechando:'Fechando…', manual:'Aberta pelo painel' };
+    $('#cancela-texto').textContent = aberta ? (est[d.estado] || 'Aberta') : (lotado && d.fora ? 'Fechada, lotado' : 'Fechada');
+    $('#s-fora').classList.toggle('on', !!d.fora);
+    $('#s-dentro').classList.toggle('on', !!d.dentro);
+
+    var ev = d.eventos || [];
+    $('#eventos').innerHTML = ev.length ? ev.map(function(e){
+      return '<li><span>' + esc(e.m) + '</span><small>' + tempo(d.agora - e.t) + '</small></li>';
+    }).join('') : '<li class="vazio">Sem registros ainda.</li>';
+    $('#totais').textContent = 'Entradas: ' + d.entradas + '   ·   Saídas: ' + d.saidas;
+  }
+
+  function conexao(ok){
+    var el = $('#conexao');
+    el.classList.toggle('off', !ok);
+    el.innerHTML = '<i></i>' + (ok ? (DEMO ? 'modo demonstração' : 'ao vivo') : 'ESP32 sem resposta');
+  }
+
+  // ---------- comunicacao ----------
+  function pedir(url, metodo){
+    if (DEMO) return Promise.resolve(demo.api(url));
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, 3000);
+    return fetch(url, { method: metodo || 'GET', cache: 'no-store', signal: ctrl.signal })
+      .then(function(r){ clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  function atualizar(){
+    pedir('/api/status').then(function(d){ desenhar(d); conexao(true); })
+      .catch(function(){ conexao(false); })
+      .then(function(){ setTimeout(atualizar, 1000); });
+  }
+
+  function acao(url, botao){
+    botao.disabled = true;
+    pedir(url, 'POST').then(desenhar).catch(function(){ conexao(false); })
+      .then(function(){ botao.disabled = false; });
+  }
+  $('#btn-abrir').addEventListener('click', function(){ acao('/api/abrir', this); });
+  document.querySelectorAll('[data-d]').forEach(function(b){
+    b.addEventListener('click', function(){ acao('/api/vaga?d=' + b.getAttribute('data-d'), b); });
+  });
+
+  // ---------- modo demonstracao (abrir o arquivo direto no PC) ----------
+  var demo = {
+    s: { total:4, livres:2, cancela:'fechada', estado:'parado', fora:false, dentro:false, entradas:5, saidas:3, agora:0, eventos:[] },
+    inicio: Date.now(),
+    log: function(m){ this.s.eventos.unshift({ t:this.s.agora, m:m }); this.s.eventos = this.s.eventos.slice(0,10); },
+    api: function(url){
+      var s = this.s; s.agora = Date.now() - this.inicio;
+      if (url.indexOf('/api/abrir') === 0){ s.cancela = 'aberta'; s.estado = 'manual'; this.log('Cancela aberta pelo painel');
+        var self = this; setTimeout(function(){ s.cancela = 'fechada'; s.estado = 'parado'; self.log('Cancela fechada'); }, 4000); }
+      var m = url.match(/d=(-?\d+)/);
+      if (m){ s.livres = Math.min(s.total, Math.max(0, s.livres + (+m[1]))); this.log('Ajuste manual: ' + s.livres + ' livre(s)'); }
+      return JSON.parse(JSON.stringify(s));
+    }
+  };
+  if (DEMO){
+    demo.s.agora = 0;
+    demo.s.eventos = [
+      { t:-42000, m:'Entrou um carro' }, { t:-47000, m:'Carro na entrada, cancela aberta' },
+      { t:-180000, m:'Saiu um carro' }, { t:-186000, m:'Carro saindo, cancela aberta' }
+    ];
+  }
+
+  atualizar();
+})();
+</script>
+</body>
+</html>
