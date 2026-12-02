@@ -2,7 +2,14 @@
 
 Sistema IoT que controla a cancela de um estacionamento de 4 vagas. Dois sensores infravermelhos descobrem se um carro está entrando ou saindo, o ESP32 levanta o braço da cancela com um servo e conta as vagas livres. Os dados vão por MQTT até um dashboard que abre em qualquer rede, e o dashboard tem um botão que abre a cancela de longe.
 
-**Equipe:** [nome — o que fez], [nome — o que fez], [nome — o que fez]
+**Equipe:**
+
+| Integrante | O que fez |
+| --- | --- |
+| Gabriel Vitorio | programação do ESP32: lógica da cancela, sensores e servo |
+| Lucas Leal de Oliveira | montagem do circuito: sensores, servo, LEDs e alimentação |
+| Yuri Arins | MQTT e Adafruit IO: feeds, dashboard e testes de comunicação |
+| Vinicius Henrique | documentação: README, diagrama, registro de IA e vídeo |
 
 ## Diagrama
 
