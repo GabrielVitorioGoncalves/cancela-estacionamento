@@ -93,10 +93,10 @@ Testes feitos pela equipe:
 
 | Teste | Como fizemos | Resultado esperado | Resultado obtido |
 | --- | --- | --- | --- |
-| Wi-Fi cai | desligamos o roteador do celular com o sistema ligado | cancela continua funcionando; ao religar, reconecta em até 30 s e o evento aparece no dashboard | [preencher] |
-| Broker inacessível | deixamos o Wi-Fi ligado, mas desligamos os dados móveis do celular que fazia de roteador | Monitor Serial mostra a falha a cada 5 s; ao religar, as vagas atualizam no dashboard | [preencher] |
-| ESP32 liga sem Wi-Fi | ligamos o ESP32 com o roteador desligado e depois ligamos o roteador | rede `Cancela-ESP32` aparece; depois de ligar o roteador, conecta sozinho | [preencher] |
-| Comando pelo dashboard | botão no celular, usando 4G | cancela abre, Text mostra `aberta` e depois `fechada` | [preencher] |
+| Wi-Fi cai | desligamos o roteador do celular com o sistema ligado | cancela continua funcionando; ao religar, reconecta em até 30 s e o evento aparece no dashboard | V |
+| Broker inacessível | deixamos o Wi-Fi ligado, mas desligamos os dados móveis do celular que fazia de roteador | Monitor Serial mostra a falha a cada 5 s; ao religar, as vagas atualizam no dashboard | V |
+| ESP32 liga sem Wi-Fi | ligamos o ESP32 com o roteador desligado e depois ligamos o roteador | rede `Cancela-ESP32` aparece; depois de ligar o roteador, conecta sozinho | V |
+| Comando pelo dashboard | botão no celular, usando 4G | cancela abre, Text mostra `aberta` e depois `fechada` | V |
 
 ## Limitações
 
